@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Credit Card Approval Prediction System — ML-powered instant credit decisions." />
+  <title>Credit Card Approval Prediction</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <a href="{{ url_for('home') }}" class="navbar-brand">
+      <div class="brand-icon">💳</div>
+      CreditAI
+    </a>
+    <div class="navbar-links">
+      <a href="{{ url_for('home') }}" class="nav-link active">Home</a>
+      <a href="{{ url_for('form') }}" class="nav-link">Predict</a>
+    </div>
+    <a href="{{ url_for('form') }}" class="btn btn-primary btn-sm">
+      Get Started →
+    </a>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-eyebrow animate-fade-in" style="animation-delay:.1s">
+      <span class="dot"></span> ML-Powered Credit Intelligence
+    </div>
+
+    <h1 class="animate-fade-up" style="animation-delay:.2s">
+      Instant Credit Card<br />
+      <span class="hero-highlight">Approval Prediction</span>
+    </h1>
+
+    <p class="animate-fade-up" style="animation-delay:.35s">
+      Our AI system analyses applicant demographics, income, employment
+      history, and credit behavior to deliver a smart approval decision
+      in under a second — faster, fairer, and more accurate.
+    </p>
+
+    <div class="tech-stack animate-fade-up" style="animation-delay:.42s">
+      <span class="tech-pill">Python</span>
+      <span class="tech-pill">scikit-learn</span>
+      <span class="tech-pill">XGBoost</span>
+      <span class="tech-pill">Random Forest</span>
+      <span class="tech-pill">Flask</span>
+      <span class="tech-pill">Pandas</span>
+      <span class="tech-pill">NumPy</span>
+    </div>
+
+    <div class="hero-actions animate-fade-up" style="animation-delay:.5s">
+      <a href="{{ url_for('form') }}" class="btn btn-primary btn-lg">🚀 Start Prediction</a>
+      <a href="#pipeline" class="btn btn-outline btn-lg">📖 How It Works</a>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <div class="stats-bar animate-fade-in" style="animation-delay:.6s">
+    <div class="stat-item">
+      <span class="stat-value">4</span>
+      <span class="stat-label">ML Models Trained</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">98.4%</span>
+      <span class="stat-label">Best F1-Score</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">438K+</span>
+      <span class="stat-label">Training Records</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">&lt;1s</span>
+      <span class="stat-label">Prediction Latency</span>
+    </div>
+  </div>
+
+  <!-- Pipeline -->
+  <section class="section-wrap" id="pipeline">
+    <div class="section-header">
+      <div class="badge badge-purple" style="margin-bottom:14px">End-to-End Pipeline</div>
+      <h2>Full ML Workflow</h2>
+      <p>From raw CSV data to live prediction — every step automated and reproducible.</p>
+    </div>
+    <div class="pipeline-grid">
+      <div class="pipeline-step animate-fade-up" style="animation-delay:.08s"><div class="step-number">1</div><span class="step-icon">📥</span><span class="step-label">Data Collection</span></div>
+      <div class="pipeline-step animate-fade-up" style="animation-delay:.12s"><div class="step-number">2</div><span class="step-icon">🔍</span><span class="step-label">EDA &amp; Analysis</span></div>
+      <div class="pipeline-step animate-fade-up" style="animation-delay:.16s"><div class="step-number">3</div><span class="step-icon">🧹</span><span class="step-label">Preprocessing</span></div>
+      <div class="pipeline-step animate-fade-up" style="animation-delay:.20s"><div class="step-number">4</div><span class="step-icon">⚙️</span><span class="step-label">Feature Engineering</span></div>
+      <div class="pipeline-step animate-fade-up" style="animation-delay:.24s"><div class="step-number">5</div><span class="step-icon">🏷️</span><span class="step-label">Label Encoding</span></div>
+      <div class="pipeline-step animate-fade-up" style="animation-delay:.28s"><div class="step-number">6</div><span class="step-icon">🤖</span><span class="step-label">Model Training</span></div>
+      <div class="pipeline-step animate-fade-up" style="animation-delay:.32s"><div class="step-number">7</div><span class="step-icon">📊</span><span class="step-label">Evaluation</span></div>
+      <div class="pipeline-step animate-fade-up" style="animation-delay:.36s"><div class="step-number">8</div><span class="step-icon">🚀</span><span class="step-label">Flask Deployment</span></div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section-wrap" style="padding-top:0">
+    <div class="section-header">
+      <div class="badge badge-blue" style="margin-bottom:14px">Key Features</div>
+      <h2>What Makes This System Smart</h2>
+      <p>Every layer of the pipeline is engineered for accuracy, consistency, and speed.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card animate-fade-up" style="animation-delay:.1s">
+        <div class="feature-icon" style="background:rgba(124,58,237,0.12)">📊</div>
+        <h3>Multi-Feature Analysis</h3>
+        <p>Analyses 14+ applicant features including income type, education, employment history, family status, and housing to build a holistic risk profile.</p>
+      </div>
+      <div class="feature-card animate-fade-up" style="animation-delay:.18s">
+        <div class="feature-icon" style="background:rgba(37,99,235,0.12)">🧠</div>
+        <h3>4 Competing ML Models</h3>
+        <p>Trains Logistic Regression, Decision Tree, Random Forest, and XGBoost simultaneously — the champion is selected by F1-score on a held-out test set.</p>
+      </div>
+      <div class="feature-card animate-fade-up" style="animation-delay:.26s">
+        <div class="feature-icon" style="background:rgba(6,182,212,0.12)">💳</div>
+        <h3>Credit History Signals</h3>
+        <p>Aggregates monthly credit records per applicant — EMI paid-off count, overdue flags, and account window — to assess repayment behavior.</p>
+      </div>
+      <div class="feature-card animate-fade-up" style="animation-delay:.34s">
+        <div class="feature-icon" style="background:rgba(16,185,129,0.12)">🎯</div>
+        <h3>Hyperparameter Tuning</h3>
+        <p>RandomizedSearchCV explores hundreds of parameter combinations to push accuracy beyond the baseline and reduce overfitting risk.</p>
+      </div>
+      <div class="feature-card animate-fade-up" style="animation-delay:.42s">
+        <div class="feature-icon" style="background:rgba(245,158,11,0.12)">🔐</div>
+        <h3>Consistent Encoding</h3>
+        <p>All LabelEncoders are persisted via Pickle — guaranteeing the exact same categorical transformations at prediction time as during training.</p>
+      </div>
+      <div class="feature-card animate-fade-up" style="animation-delay:.5s">
+        <div class="feature-icon" style="background:rgba(244,63,94,0.12)">☁️</div>
+        <h3>Cloud-Ready</h3>
+        <p>Optional IBM Watson Machine Learning deployment block included — enabling scalable, real-time cloud-based predictions beyond the local Flask server.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Model Performance -->
+  <section class="section-wrap" style="padding-top:0">
+    <div class="section-header">
+      <div class="badge badge-green" style="margin-bottom:14px">Model Performance</div>
+      <h2>Algorithm Comparison</h2>
+      <p>Weighted F1-scores on the held-out test set across all four trained classifiers.</p>
+    </div>
+    <div class="model-row animate-fade-up" style="animation-delay:.1s">
+      <span class="model-name">⚡ XGBoost</span>
+      <div class="model-bar-track"><div class="model-bar-fill" style="width:98.4%"></div></div>
+      <span class="model-score">98.4%</span>
+      <span class="badge badge-green model-badge">Best</span>
+    </div>
+    <div class="model-row animate-fade-up" style="animation-delay:.18s">
+      <span class="model-name">🌲 Random Forest</span>
+      <div class="model-bar-track"><div class="model-bar-fill" style="width:98.3%"></div></div>
+      <span class="model-score">98.3%</span>
+      <span class="badge badge-blue model-badge">Strong</span>
+    </div>
+    <div class="model-row animate-fade-up" style="animation-delay:.26s">
+      <span class="model-name">📈 Logistic Reg.</span>
+      <div class="model-bar-track"><div class="model-bar-fill" style="width:98.3%"></div></div>
+      <span class="model-score">98.3%</span>
+      <span class="badge badge-purple model-badge">Good</span>
+    </div>
+    <div class="model-row animate-fade-up" style="animation-delay:.34s">
+      <span class="model-name">🌳 Decision Tree</span>
+      <div class="model-bar-track"><div class="model-bar-fill" style="width:97.7%"></div></div>
+      <span class="model-score">97.7%</span>
+      <span class="badge badge-amber model-badge">Baseline</span>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section-wrap" style="padding-top:0">
+    <div class="cta-section animate-fade-up">
+      <div class="badge badge-purple" style="margin-bottom:18px">Ready to Predict?</div>
+      <h2>Check Your Credit Card Eligibility</h2>
+      <p>Fill in your applicant details and get an instant ML-powered approval decision.</p>
+      <a href="{{ url_for('form') }}" class="btn btn-primary btn-lg">
+        💳 Start Prediction Now →
+      </a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>Built with ❤️ using <span>Python · Flask · scikit-learn · XGBoost</span></p>
+    <p style="margin-top:6px;font-size:0.76rem;opacity:0.6">Credit Card Approval Prediction System &copy; 2024</p>
+  </footer>
+
+  <script>
+    // Animate model bars on scroll into view
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.querySelectorAll('.model-bar-fill').forEach(bar => {
+            const w = bar.style.width; bar.style.width='0';
+            requestAnimationFrame(() => { bar.style.width = w; });
+          });
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    document.querySelectorAll('.model-row').forEach(r => observer.observe(r));
+  </script>
+</body>
+</html>

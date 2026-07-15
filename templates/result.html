@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prediction Result — CreditAI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <style>
+    /* ── Result-page extras ──────────────────────────────────────────── */
+    .glow-orb {
+      position      : absolute;
+      width         : 450px;
+      height        : 450px;
+      border-radius : 50%;
+      filter        : blur(90px);
+      z-index       : 0;
+      pointer-events: none;
+      top           : -150px;
+      left          : 50%;
+      transform     : translateX(-50%);
+    }
+    .glow-orb.green  { background:rgba(16,185,129,0.18); }
+    .glow-orb.red    { background:rgba(244,63,94,0.18); }
+    .glow-orb.amber  { background:rgba(245,158,11,0.18); }
+
+    .result-card > *:not(.glow-orb) { position:relative; z-index:1; }
+
+    /* Decorative ring behind icon */
+    .icon-ring {
+      position      : absolute;
+      inset         : -16px;
+      border-radius : 50%;
+      opacity       : 0.15;
+    }
+    .approved .icon-ring { background:radial-gradient(circle,#10b981,transparent 70%); }
+    .rejected .icon-ring { background:radial-gradient(circle,#f43f5e,transparent 70%); }
+
+    /* Score ring (svg) */
+    .score-ring-wrap {
+      display         : flex;
+      flex-direction  : column;
+      align-items     : center;
+      gap             : 4px;
+      margin-bottom   : 28px;
+    }
+
+    .score-ring-wrap svg { overflow:visible; }
+
+    /* Improvement tips */
+    .tips-box {
+      background    : rgba(244,63,94,0.06);
+      border        : 1px solid rgba(244,63,94,0.18);
+      border-radius : var(--radius-md);
+      padding       : 20px 22px;
+      text-align    : left;
+      margin-bottom : 28px;
+      font-size     : 0.85rem;
+      color         : var(--text-secondary);
+    }
+
+    .tips-box strong { color:#fca5a5; display:block; margin-bottom:10px; font-size:0.88rem; }
+    .tips-box ul { padding-left:18px; line-height:2.1; }
+
+    /* Error card specifics */
+    .error-big-icon { font-size:3.5rem; margin-bottom:18px; display:block; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="{{ url_for('home') }}" class="navbar-brand">
+      <div class="brand-icon">💳</div>
+      CreditAI
+    </a>
+    <div class="navbar-links">
+      <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+      <a href="{{ url_for('form') }}"  class="nav-link">Predict</a>
+    </div>
+  </nav>
+
+  {% if approved and not error %}
+  <div class="confetti-container" id="confettiContainer"></div>
+  {% endif %}
+
+  <div class="result-wrapper">
+
+    {% if error %}
+    <!-- ── Error ──────────────────────────────────────────────────────── -->
+    <div class="result-card error animate-scale-in">
+      <div class="glow-orb amber"></div>
+      <span class="error-big-icon">⚠️</span>
+      <h2 class="result-title" style="color:#f59e0b">System Notice</h2>
+      <p class="result-subtitle">{{ prediction_text }}</p>
+      <div class="result-actions" style="margin-top:28px">
+        <a href="{{ url_for('home') }}" class="btn btn-outline">← Home</a>
+        <a href="{{ url_for('form') }}" class="btn btn-primary">Try Again</a>
+      </div>
+    </div>
+
+    {% elif approved %}
+    <!-- ── Approved ───────────────────────────────────────────────────── -->
+    <div class="result-card approved animate-scale-in">
+      <div class="glow-orb green"></div>
+
+      <div class="result-icon-wrapper">
+        <div class="icon-ring"></div>
+        <div class="result-icon approved-icon">✅</div>
+        <div class="pulse-ring"></div>
+      </div>
+
+      <h2 class="result-title">Approved!</h2>
+      <p class="result-subtitle">
+        Congratulations! Based on the provided financial and demographic profile,
+        this applicant qualifies for credit card approval.
+      </p>
+
+      {% if probability is not none %}
+      <div class="score-ring-wrap">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="8"/>
+          <circle cx="60" cy="60" r="50" fill="none"
+                  stroke="url(#greenGrad)" stroke-width="8"
+                  stroke-dasharray="{{ (100 - probability) * 3.14 | round(1) }} 314"
+                  stroke-dashoffset="78.5"
+                  stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%"   stop-color="#059669"/>
+              <stop offset="100%" stop-color="#34d399"/>
+            </linearGradient>
+          </defs>
+          <text x="60" y="55" text-anchor="middle" font-size="18" font-weight="800"
+                font-family="Space Grotesk,sans-serif" fill="#10b981">
+            {{ (100 - probability) | round(0) | int }}%
+          </text>
+          <text x="60" y="72" text-anchor="middle" font-size="9"
+                font-family="Inter,sans-serif" fill="#6ee7b7" letter-spacing="1">
+            LOW RISK
+          </text>
+        </svg>
+      </div>
+      {% endif %}
+
+      <div class="badge badge-green" style="margin-bottom:28px;font-size:0.88rem;padding:8px 22px">
+        ✓ Credit Card Application Approved
+      </div>
+
+      {% if form_data %}
+      <div class="result-meta">
+        <div class="meta-item">
+          <div class="meta-label">Gender</div>
+          <div class="meta-value">{{ 'Male' if form_data.get('CODE_GENDER')=='M' else 'Female' }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Annual Income</div>
+          <div class="meta-value">{{ form_data.get('AMT_INCOME_TOTAL','0')|float|int|string if form_data.get('AMT_INCOME_TOTAL') else '—' }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Income Type</div>
+          <div class="meta-value">{{ form_data.get('NAME_INCOME_TYPE','—') }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Education</div>
+          <div class="meta-value">{{ form_data.get('NAME_EDUCATION_TYPE','—') }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">EMIs Paid Off</div>
+          <div class="meta-value">{{ form_data.get('emi_paid_off','—') }} months</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">EMI Overdues</div>
+          <div class="meta-value">{{ form_data.get('emi_overdue','—') }} months</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="result-actions">
+        <a href="{{ url_for('form') }}"  class="btn btn-outline">← New Prediction</a>
+        <a href="{{ url_for('home') }}" class="btn btn-primary">🏠 Home</a>
+      </div>
+    </div>
+
+    {% else %}
+    <!-- ── Rejected ───────────────────────────────────────────────────── -->
+    <div class="result-card rejected animate-scale-in">
+      <div class="glow-orb red"></div>
+
+      <div class="result-icon-wrapper">
+        <div class="icon-ring"></div>
+        <div class="result-icon rejected-icon">❌</div>
+        <div class="pulse-ring"></div>
+      </div>
+
+      <h2 class="result-title">Not Approved</h2>
+      <p class="result-subtitle">
+        Based on the provided credit history and applicant profile, this application
+        does not meet the current approval criteria. See the risk breakdown below.
+      </p>
+
+      {% if probability is not none %}
+      <div class="score-ring-wrap">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="8"/>
+          <circle cx="60" cy="60" r="50" fill="none"
+                  stroke="url(#redGrad)" stroke-width="8"
+                  stroke-dasharray="{{ probability * 3.14 | round(1) }} 314"
+                  stroke-dashoffset="78.5"
+                  stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%"   stop-color="#dc2626"/>
+              <stop offset="100%" stop-color="#f87171"/>
+            </linearGradient>
+          </defs>
+          <text x="60" y="55" text-anchor="middle" font-size="18" font-weight="800"
+                font-family="Space Grotesk,sans-serif" fill="#f43f5e">
+            {{ probability | round(0) | int }}%
+          </text>
+          <text x="60" y="72" text-anchor="middle" font-size="9"
+                font-family="Inter,sans-serif" fill="#fca5a5" letter-spacing="1">
+            HIGH RISK
+          </text>
+        </svg>
+      </div>
+      {% endif %}
+
+      <div class="badge badge-red" style="margin-bottom:28px;font-size:0.88rem;padding:8px 22px">
+        ✗ Credit Card Application Rejected
+      </div>
+
+      {% if form_data %}
+      <div class="result-meta">
+        <div class="meta-item">
+          <div class="meta-label">Gender</div>
+          <div class="meta-value">{{ 'Male' if form_data.get('CODE_GENDER')=='M' else 'Female' }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Annual Income</div>
+          <div class="meta-value">{{ form_data.get('AMT_INCOME_TOTAL','0')|float|int|string if form_data.get('AMT_INCOME_TOTAL') else '—' }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Income Type</div>
+          <div class="meta-value">{{ form_data.get('NAME_INCOME_TYPE','—') }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Education</div>
+          <div class="meta-value">{{ form_data.get('NAME_EDUCATION_TYPE','—') }}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">EMIs Paid Off</div>
+          <div class="meta-value">{{ form_data.get('emi_paid_off','—') }} months</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">EMI Overdues</div>
+          <div class="meta-value">{{ form_data.get('emi_overdue','—') }} months</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="tips-box">
+        <strong>💡 Potential Improvement Areas</strong>
+        <ul>
+          <li>Reduce EMI overdue months — maintain consistent on-time payments</li>
+          <li>Demonstrate longer, stable employment history</li>
+          <li>Consider increasing annual income or adding a co-applicant</li>
+          <li>Clear existing overdue accounts before reapplying</li>
+        </ul>
+      </div>
+
+      <div class="result-actions">
+        <a href="{{ url_for('form') }}"  class="btn btn-outline">← Try Again</a>
+        <a href="{{ url_for('home') }}" class="btn btn-primary">🏠 Home</a>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <footer>
+    <p>Credit Card Approval Prediction &mdash; <span>ML-Powered System</span></p>
+  </footer>
+
+  <script>
+    // Confetti
+    const container = document.getElementById('confettiContainer');
+    if (container) {
+      const colors = ['#7c3aed','#2563eb','#06b6d4','#10b981','#f59e0b','#ec4899','#a78bfa'];
+      for (let i = 0; i < 90; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        const size = 5 + Math.random() * 9;
+        p.style.cssText = `
+          left:${Math.random()*100}%;
+          top:-10px;
+          background:${colors[Math.floor(Math.random()*colors.length)]};
+          animation-duration:${1.4 + Math.random()*2.2}s;
+          animation-delay:${Math.random()*1.4}s;
+          width:${size}px;
+          height:${size}px;
+          border-radius:${Math.random()>0.5?'50%':'3px'};
+          opacity:${0.7+Math.random()*0.3};
+        `;
+        container.appendChild(p);
+      }
+      setTimeout(() => container.remove(), 5000);
+    }
+
+    // Animate SVG stroke on load
+    document.querySelectorAll('circle[stroke-dasharray]').forEach(c => {
+      const target = c.getAttribute('stroke-dasharray');
+      c.setAttribute('stroke-dasharray', `0 314`);
+      c.style.transition = 'stroke-dasharray 1.6s cubic-bezier(0.4,0,0.2,1) 0.3s';
+      requestAnimationFrame(() => { c.setAttribute('stroke-dasharray', target); });
+    });
+  </script>
+
+</body>
+</html>
